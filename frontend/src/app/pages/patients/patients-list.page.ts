@@ -428,8 +428,10 @@ export class PatientsListPage implements ViewWillEnter {
   }
 
   onCare(patient: Patient): void {
-    // TODO: navigate to care planning
-    console.log('Care for', patient);
+    // Navigate to patient detail page with wound tab
+    this.router.navigate(['/patients', patient.clientUuid ?? patient.id], {
+      state: { patient }
+    });
   }
 
   onDocuments(patient: Patient): void {

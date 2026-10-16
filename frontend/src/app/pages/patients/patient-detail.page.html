@@ -97,7 +97,15 @@
           <div class="card">
             <h4>Aktuelle Wunde</h4>
 
-            @if (woundPhotoPreview) {
+            @if (showWebcam) {
+              <div class="photo-box" style="position: relative; background: #000;">
+                <video id="webcam-video" autoplay playsinline style="width: 100%; height: auto;"></video>
+                <div style="position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px;">
+                  <button class="btn primary" (click)="captureWebcamPhoto()">Foto aufnehmen</button>
+                  <button class="btn secondary" (click)="stopWebcam()">Abbrechen</button>
+                </div>
+              </div>
+            } @else if (woundPhotoPreview) {
               <img [src]="woundPhotoPreview" class="photo-box" alt="Wundfoto Vorschau" />
             } @else {
               <div class="placeholder-img photo-box">[Wundfoto – aktuell]</div>
@@ -116,12 +124,15 @@
               />
             </div>
 
-            <button
-              class="btn primary"
-              style="margin-top:8px;"
-              [disabled]="!woundPhotoFile || predictionLoading"
-              (click)="analyzeWound()"
-            >
+            <div style="margin-top:10px; display: flex; gap: 10px;">
+              @if (!showWebcam) {
+                <button class="btn secondary" (click)="startWebcam()">Webcam starten</button>
+              }
+              <button
+                class="btn primary"
+                [disabled]="!woundPhotoFile || predictionLoading"
+                (click)="analyzeWound()"
+              >
               @if (predictionLoading) {
                 <span>Analyse läuft…</span>
               } @else {

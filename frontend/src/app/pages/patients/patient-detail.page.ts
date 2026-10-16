@@ -54,6 +54,8 @@ export class PatientDetailPage implements OnInit {
   predictionError: string | null = null;
   woundPhotoPreview: string | null = null;
   woundPhotoFile: File | null = null;
+  showWebcam = false;
+  webcamStream: MediaStream | null = null;
 
   woundImages: WoundImage[] = [];
   woundImagesLoading = false;
@@ -471,6 +473,49 @@ export class PatientDetailPage implements OnInit {
       this.cdr.detectChanges();
     };
     reader.readAsDataURL(file);
+  }
+
+  async startWebcam(): Promise<void> {
+    try {
+      this.webcamStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      this.showWebcam = true;
+      this.cdr.detectChanges();
+    } catch (err) {
+      console.error('[PatientDetail] Webcam error:', err);
+      alert('Could not access webcam. Please check permissions.');
+    }
+  }
+
+  stopWebcam(): void {
+    if (this.webcamStream) {
+      this.webcamStream.getTracks().forEach(track => track.stop());
+      this.webcamStream = null;
+    }
+    this.showWebcam = false;
+    this.cdr.detectChanges();
+  }
+
+  captureWebcamPhoto(): void {
+    const videoElement = document.getElementById('webcam-video') as HTMLVideoElement;
+    if (!videoElement || !this.webcamStream) {
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = videoElement.videoWidth;
+    canvas.height = videoElement.videoHeight;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.drawImage(videoElement, 0, 0);
+      canvas.toBlob((blob) => {
+        if (blob) {
+          this.woundPhotoFile = new File([blob], 'webcam-photo.jpg', { type: 'image/jpeg' });
+          this.woundPhotoPreview = URL.createObjectURL(blob);
+          this.stopWebcam();
+          this.cdr.detectChanges();
+        }
+      }, 'image/jpeg');
+    }
   }
 
   analyzeWound(): void {

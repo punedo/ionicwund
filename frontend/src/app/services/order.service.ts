@@ -30,24 +30,13 @@ export class OrderService {
   ) {}
 
   getOrders(): Observable<Order[]> {
-    const local$ = from(this.loadLocalOrders());
-
-    return local$.pipe(
-      switchMap((orders) =>
-        from(Network.getStatus()).pipe(
-          switchMap((status) => {
-            if (!status.connected) {
-              return of(orders);
-            }
-
-            return this.http.get<{ orders: Order[] }>(this.apiUrl).pipe(
-              switchMap((res) => from(this.upsertServerOrders(res.orders ?? []))),
-              switchMap(() => from(this.loadLocalOrders())),
-              catchError(() => of(orders))
-            );
-          })
-        )
-      )
+    // Directly fetch from API in browser development
+    return this.http.get<{ orders: Order[] }>(this.apiUrl).pipe(
+      map((res) => res.orders ?? []),
+      catchError((err) => {
+        console.error('[OrderService] Failed to load orders:', err);
+        return of([]);
+      })
     );
   }
 

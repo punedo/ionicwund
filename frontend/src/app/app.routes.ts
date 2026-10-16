@@ -48,6 +48,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/woundcare/woundcare.page').then((m) => m.WoundcarePage),
   },
   {
+    path: 'woundcare/wounds',
+    canActivate: [AuthGuard, PermissionGuard],
+    data: { permission: 'woundcare.view' },
+    loadComponent: () => import('./pages/woundcare/woundcare.page').then((m) => m.WoundcarePage),
+  },
+  {
     path: 'patients/:id',
     canActivate: [AuthGuard, PermissionGuard],
     data: { permission: 'woundcare.view' },

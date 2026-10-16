@@ -53,26 +53,11 @@ export class PatientService {
   }
 
   getPatient(id: number | string): Observable<Patient | null> {
-    return from(this.loadLocalPatient(id)).pipe(
-      switchMap((patient) => {
-        if (patient) {
-          return of(patient);
-        }
-        return from(Network.getStatus()).pipe(
-          switchMap(async (status) => {
-            if (!status.connected || typeof id === 'string') {
-              return null;
-            }
-            try {
-              const p = await firstValueFrom(this.http.get<Patient>(`${this.apiUrl}/${id}`));
-              await this.upsertServerPatients([p]);
-              return this.loadLocalPatient(id);
-            } catch (e) {
-              console.error('[PatientService] getPatient server fetch failed', e);
-              return null;
-            }
-          })
-        );
+    // Directly fetch from API in browser development
+    return this.http.get<Patient>(`${this.apiUrl}/${id}`).pipe(
+      catchError((err) => {
+        console.error('[PatientService] Failed to load patient:', err);
+        return of(null);
       })
     );
   }
