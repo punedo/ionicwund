@@ -33,7 +33,7 @@
                 "output": "assets"
               },
               {
-                "glob": "sql-wasm.wasm",
+                "glob": "*.wasm",
                 "input": "node_modules/sql.js/dist",
                 "output": "assets"
               },
@@ -80,6 +80,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
               "buildTarget": "app:build:production"

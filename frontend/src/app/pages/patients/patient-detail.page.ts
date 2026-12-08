@@ -480,6 +480,10 @@ export class PatientDetailPage implements OnInit {
       this.webcamStream = await navigator.mediaDevices.getUserMedia({ video: true });
       this.showWebcam = true;
       this.cdr.detectChanges();
+      const videoElement = document.getElementById('webcam-video') as HTMLVideoElement | null;
+      if (videoElement) {
+        videoElement.srcObject = this.webcamStream;
+      }
     } catch (err) {
       console.error('[PatientDetail] Webcam error:', err);
       alert('Could not access webcam. Please check permissions.');
